@@ -1,45 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 582" width="760" role="img" aria-label="SMTP 세션 시퀀스">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 650" width="760" role="img" aria-label="SMTP 세션 시퀀스">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker><marker id="ao" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#111" stroke-width="1.2"/></marker></defs>
-<rect width="760" height="582" fill="#fff"/>
-<rect x="90" y="16" width="160" height="30" fill="#fff" stroke="#111" stroke-width="1"/><text x="170" y="36" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="14" font-weight="700" fill="#111">보내는 서버</text>
-<rect x="400" y="16" width="160" height="30" fill="#fff" stroke="#111" stroke-width="1"/><text x="480" y="36" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="14" font-weight="700" fill="#111">받는 서버 (MX)</text>
-<line x1="170" y1="46" x2="170" y2="536" stroke="#111" stroke-width="0.8" stroke-dasharray="4 3"/>
-<line x1="480" y1="46" x2="480" y2="536" stroke="#111" stroke-width="0.8" stroke-dasharray="4 3"/>
-<rect x="90" y="536" width="160" height="30" fill="#fff" stroke="#111" stroke-width="1"/><text x="170" y="556" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="14" font-weight="700" fill="#111">보내는 서버</text>
-<rect x="400" y="536" width="160" height="30" fill="#fff" stroke="#111" stroke-width="1"/><text x="480" y="556" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="14" font-weight="700" fill="#111">받는 서버 (MX)</text>
+<rect width="760" height="650" fill="#fff"/>
+<rect x="80" y="16" width="180" height="30" fill="#fff" stroke="#111" stroke-width="1"/><text x="170" y="36" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="14" font-weight="700" fill="#111">보내는 서버 (발신 워커)</text>
+<rect x="390" y="16" width="180" height="30" fill="#fff" stroke="#111" stroke-width="1"/><text x="480" y="36" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="14" font-weight="700" fill="#111">받는 서버 (MX)</text>
+<line x1="170" y1="46" x2="170" y2="604" stroke="#111" stroke-width="0.8" stroke-dasharray="4 3"/>
+<line x1="480" y1="46" x2="480" y2="604" stroke="#111" stroke-width="0.8" stroke-dasharray="4 3"/>
+<rect x="80" y="604" width="180" height="30" fill="#fff" stroke="#111" stroke-width="1"/><text x="170" y="624" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="14" font-weight="700" fill="#111">보내는 서버 (발신 워커)</text>
+<rect x="390" y="604" width="180" height="30" fill="#fff" stroke="#111" stroke-width="1"/><text x="480" y="624" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="14" font-weight="700" fill="#111">받는 서버 (MX)</text>
 <text x="500" y="58" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="11" font-style="italic" fill="#666" dx="0">  </text>
-<line x1="480" y1="84" x2="171" y2="84" stroke="#111" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#ao)"/>
-<text x="325.0" y="78" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">220 mx.gmail.com ESMTP</text>
-<text x="492" y="88" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">연결 직후 서버 인사</text>
+<rect x="80" y="72" width="490" height="16" fill="#fff"/>
+<text x="325.0" y="84" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#444">⋯ 사용자가 보내기 → 발신 큐 → 발신 워커가 MX 조회 ⋯</text>
 <line x1="170" y1="118" x2="479" y2="118" stroke="#111" stroke-width="1" marker-end="url(#ah)"/>
-<text x="325.0" y="112" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">EHLO outlook.com</text>
-<text x="492" y="122" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">보내는 서버 소개</text>
+<text x="325.0" y="112" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">TCP 연결 (포트 25)</text>
+<text x="492" y="122" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">연결은 보내는 쪽이 건다</text>
 <line x1="480" y1="152" x2="171" y2="152" stroke="#111" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#ao)"/>
-<text x="325.0" y="146" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">250 OK</text>
+<text x="325.0" y="146" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">220 mx.gmail.com ESMTP</text>
+<text x="492" y="156" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">말은 받는 쪽이 먼저: 서버 인사</text>
 <line x1="170" y1="186" x2="479" y2="186" stroke="#111" stroke-width="1" marker-end="url(#ah)"/>
-<text x="325.0" y="180" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">MAIL FROM:&lt;alice@outlook.com&gt;</text>
-<text x="492" y="190" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">봉투: 보내는 사람</text>
+<text x="325.0" y="180" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">EHLO outlook.com</text>
+<text x="492" y="190" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">보내는 서버 소개</text>
 <line x1="480" y1="220" x2="171" y2="220" stroke="#111" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#ao)"/>
 <text x="325.0" y="214" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">250 OK</text>
 <line x1="170" y1="254" x2="479" y2="254" stroke="#111" stroke-width="1" marker-end="url(#ah)"/>
-<text x="325.0" y="248" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">RCPT TO:&lt;bob@gmail.com&gt;</text>
-<text x="492" y="258" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">봉투: 받는 사람 (여러 번 가능)</text>
+<text x="325.0" y="248" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">MAIL FROM:&lt;alice@outlook.com&gt;</text>
+<text x="492" y="258" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">봉투: 보내는 사람</text>
 <line x1="480" y1="288" x2="171" y2="288" stroke="#111" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#ao)"/>
 <text x="325.0" y="282" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">250 OK</text>
-<text x="492" y="292" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">5xx면 하드 바운스, 4xx면 재시도</text>
 <line x1="170" y1="322" x2="479" y2="322" stroke="#111" stroke-width="1" marker-end="url(#ah)"/>
-<text x="325.0" y="316" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">DATA</text>
-<text x="492" y="326" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">이제 편지 내용</text>
+<text x="325.0" y="316" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">RCPT TO:&lt;bob@gmail.com&gt;</text>
+<text x="492" y="326" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">봉투: 받는 사람 (여러 번 가능)</text>
 <line x1="480" y1="356" x2="171" y2="356" stroke="#111" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#ao)"/>
-<text x="325.0" y="350" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">354 Start mail input</text>
+<text x="325.0" y="350" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">250 OK</text>
+<text x="492" y="360" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">5xx면 하드 바운스, 4xx면 재시도</text>
 <line x1="170" y1="390" x2="479" y2="390" stroke="#111" stroke-width="1" marker-end="url(#ah)"/>
-<text x="325.0" y="384" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">From: … Subject: … 본문 … "."</text>
-<text x="492" y="394" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">편지지: 헤더와 본문, 점 한 줄로 끝</text>
+<text x="325.0" y="384" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">DATA</text>
+<text x="492" y="394" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">이제 편지 내용</text>
 <line x1="480" y1="424" x2="171" y2="424" stroke="#111" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#ao)"/>
-<text x="325.0" y="418" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">250 OK queued</text>
-<text x="492" y="428" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">큐에 저장한 뒤 다음으로 넘김</text>
+<text x="325.0" y="418" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">354 Start mail input</text>
 <line x1="170" y1="458" x2="479" y2="458" stroke="#111" stroke-width="1" marker-end="url(#ah)"/>
-<text x="325.0" y="452" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">QUIT</text>
+<text x="325.0" y="452" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">From: … Subject: … 본문 … "."</text>
+<text x="492" y="462" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">편지지: 헤더와 본문, 점 한 줄로 끝</text>
 <line x1="480" y1="492" x2="171" y2="492" stroke="#111" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#ao)"/>
-<text x="325.0" y="486" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">221 Bye</text>
+<text x="325.0" y="486" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">250 OK queued</text>
+<text x="492" y="496" font-family="'Noto Serif KR','Nanum Myeongjo','Times New Roman',serif" font-size="12" font-style="italic" fill="#555">큐에 저장한 뒤 다음으로 넘김</text>
+<line x1="170" y1="526" x2="479" y2="526" stroke="#111" stroke-width="1" marker-end="url(#ah)"/>
+<text x="325.0" y="520" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">QUIT</text>
+<line x1="480" y1="560" x2="171" y2="560" stroke="#111" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#ao)"/>
+<text x="325.0" y="554" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Liberation Mono',monospace" font-size="12" fill="#111">221 Bye</text>
 </svg>
