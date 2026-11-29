@@ -13,7 +13,7 @@ import study.minimq.common.ClusterMetadata;
 import study.minimq.common.TopicMetadata;
 
 /**
- * 클라이언트가 들고 있는 "지도" (정리.md: 지도를 그리는 건 컨트롤러, 보고 찾아가는 건 프로듀서).
+ * 클라이언트가 들고 있는 "지도" (대규모2_ch04.md: 지도를 그리는 건 컨트롤러, 보고 찾아가는 건 프로듀서).
  * 부트스트랩 브로커 아무에게나 메타데이터를 받아 캐시하고, 파티션 리더의 주소를 알려 준다.
  * 리더가 아니라는 답(409)이나 연결 실패를 받으면 {@link #invalidate()} 로 지도를 버리고 다시 받는다.
  */

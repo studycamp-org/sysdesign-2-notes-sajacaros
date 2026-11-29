@@ -1,6 +1,6 @@
 # mini-monitor — 5장 지표 모니터링·경보 시스템을 직접 띄워 보기
 
-`ch05/정리.md` 의 최종 설계(그림 22)를 작게 구현했다. 가짜 서버(시뮬레이터) N대가 지표를 내보내면,
+`ch05/대규모2_ch05.md` 의 최종 설계(그림 22)를 작게 구현했다. 가짜 서버(시뮬레이터) N대가 지표를 내보내면,
 수집 → Kafka → TimescaleDB → 질의 서비스 → 경보·시각화까지 한 번에 돈다. 성능이 아니라 **흐름을 눈으로 보는 것**이 목적이다.
 
 ```
@@ -74,7 +74,7 @@ docker compose down      # 끝. DB·Kafka 는 메모리(tmpfs)에만 있어서 �
 3. **수집기 늘리기** — `docker compose up -d --scale collector-pull=3 --scale sim-pull=6 --scale sim-push=4 --no-recreate`.
    해시 링 색이 다시 나뉘고 수집기 로그에 `내 몫 변경` 이 찍힌다. 하나를 죽이면(`docker stop mini-monitor-collector-pull-1`) 6초 뒤 남은 수집기가 몫을 넘겨받는다
 4. **다운샘플링** — Grafana 의 "다운샘플링 비교" 패널. 원본 5초 vs 1분 avg/max/min vs 1시간 avg.
-   스파이크를 넣으면 1분 **avg** 는 뭉개지고 **max** 는 남는다 (정리.md 토론 7번)
+   스파이크를 넣으면 1분 **avg** 는 뭉개지고 **max** 는 남는다 (대규모2_ch05.md 토론 7번)
 5. **압축** — 15~20분 지나면 Grafana 압축률과 "청크" 표에 `압축됨` 이 나온다
    ```sql
    SELECT chunk_name, before_compression_total_bytes, after_compression_total_bytes

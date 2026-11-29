@@ -24,7 +24,7 @@ import study.minimq.common.TopicMetadata;
 import study.minimq.common.Topics;
 
 /**
- * 컨트롤러가 하는 일 (정리.md 「컨트롤러 정리」). 조정 서비스(ZooKeeper-lite)의 /controller 를 차지한 브로커에서만 실제로 동작한다.
+ * 컨트롤러가 하는 일 (대규모2_ch04.md 「컨트롤러 정리」). 조정 서비스(ZooKeeper-lite)의 /controller 를 차지한 브로커에서만 실제로 동작한다.
  * <ul>
  *   <li>사본 분산 계획: 토픽을 만들면 파티션마다 사본을 서로 다른 브로커에 둔다(리더도 고르게 퍼진다)</li>
  *   <li>서비스 탐색: 박동 응답이 끊긴 브로커를 죽음으로 표시한다</li>
