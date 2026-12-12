@@ -1711,7 +1711,7 @@ $('put').onclick=()=>put();$('del').onclick=()=>del();$('gc').onclick=gc;$('rese
 <path class="bg" d="M284,182 L342,182"/><text class="ts" x="296" y="174">/api/</text>
 <rect class="db" x="580" y="24" width="140" height="48" rx="8"/><text class="t" x="650" y="45" text-anchor="middle">PostgreSQL</text><text class="ts" x="650" y="62" text-anchor="middle">앱 DB · 메타데이터 DB</text>
 <rect class="db" x="580" y="86" width="140" height="48" rx="8"/><text class="t" x="650" y="107" text-anchor="middle">Redis</text><text class="ts" x="650" y="124" text-anchor="middle">다운로드 티켓 · 캐시 · 큐</text>
-<rect class="mb" x="580" y="152" width="246" height="96" rx="10"/><text class="th" x="703" y="177" text-anchor="middle">Object Storage</text><text class="ts" x="703" y="198" text-anchor="middle">Object Storage API · 노드 배정 서비스</text><text class="ts" x="703" y="216" text-anchor="middle">데이터 노드 14개</text><text class="ts" x="703" y="234" text-anchor="middle">서명 없는 요청은 전부 403</text>
+<rect class="mb" x="580" y="152" width="246" height="96" rx="10"/><text class="th" x="703" y="177" text-anchor="middle">Object Storage</text><text class="ts" x="703" y="198" text-anchor="middle">Object Storage API · 노드 배정 서비스</text><text class="ts" x="703" y="216" text-anchor="middle">데이터 노드 15개</text><text class="ts" x="703" y="234" text-anchor="middle">서명 없는 요청은 전부 403</text>
 <rect class="bx" x="580" y="284" width="140" height="44" rx="8"/><text class="t" x="650" y="311" text-anchor="middle">LLM</text>
 <path class="bg" d="M512,164 H546 V48 H578"/><path class="bg" d="M546,110 H578"/>
 <path class="bg" d="M780,152 V48 H722"/><text class="ts" x="788" y="104">메타</text><text class="ts" x="788" y="120">데이터</text><path class="bb" d="M512,196 L578,196"/><text class="lb" x="545" y="188" text-anchor="middle">S3</text>
@@ -1745,12 +1745,12 @@ $('put').onclick=()=>put();$('del').onclick=()=>del();$('gc').onclick=gc;$('rese
 <path class="ad" d="M740,102 L740,148"/><text class="ts" x="748" y="131">지시</text>
 <rect class="db" x="530" y="150" width="294" height="320" rx="10"/><text class="th" x="677" y="173" text-anchor="middle">데이터 노드 (Go)</text>
 <rect class="bx" x="572" y="182" width="232" height="74" rx="8"/><rect class="bx" x="564" y="188" width="232" height="74" rx="8"/><rect class="bx" x="556" y="194" width="232" height="74" rx="8"/><rect class="bx" x="548" y="200" width="232" height="74" rx="8"/>
-<text class="t" x="664" y="222" text-anchor="middle"><tspan font-weight="700">dn1</tspan> · zone a</text><text class="ts" x="664" y="242" text-anchor="middle">볼륨 파일(needle 이어 쓰기)</text><text class="ts" x="664" y="260" text-anchor="middle">data.db(SQLite object_mapping)</text>
-<text class="ts" x="677" y="292" text-anchor="middle">dn1 · dn2 · ⋯ · dn14 — 노드마다 zone이 다름</text>
+<text class="t" x="664" y="222" text-anchor="middle"><tspan font-weight="700">dn1</tspan> · dc1</text><text class="ts" x="664" y="242" text-anchor="middle">볼륨 파일(needle 이어 쓰기)</text><text class="ts" x="664" y="260" text-anchor="middle">data.db(SQLite object_mapping)</text>
+<text class="ts" x="677" y="292" text-anchor="middle">dn1~15 = DC 3개 × 호스트 5개</text>
 <rect class="bx" x="542" y="300" width="270" height="30" rx="6"/><text class="t" x="677" y="320" text-anchor="middle">1 MiB 미만 → 복제 그룹 × 4 · 3노드</text>
 <rect class="bx" x="542" y="338" width="270" height="30" rx="6"/><text class="t" x="677" y="358" text-anchor="middle">1~4 MiB → 4+2 그룹 × 1 · 6노드</text>
 <rect class="mb" x="542" y="376" width="270" height="30" rx="6"/><text class="t" x="677" y="396" text-anchor="middle">4 MiB 이상 → 8+4 그룹 × 1 · 12노드</text>
-<text class="ts" x="677" y="432" text-anchor="middle">그룹 = 같은 데이터를 나눠 가진 노드 묶음</text><text class="ts" x="677" y="452" text-anchor="middle">blob 주소 = (그룹, UUID) · 구성원은 서로 다른 zone</text>
+<text class="ts" x="677" y="432" text-anchor="middle">그룹 = 같은 데이터를 나눠 가진 노드 묶음</text><text class="ts" x="677" y="452" text-anchor="middle">blob 주소 = (그룹, UUID) · 구성원은 호스트가 모두 다르고, 한 DC에 몰리지 않음</text>
 <rect class="mb" x="20" y="352" width="16" height="12" rx="3"/><text class="ts" x="44" y="363">중심 서비스</text>
 <rect class="bx" x="20" y="378" width="16" height="12" rx="3"/><text class="ts" x="44" y="389">제어 서비스 · 노드</text>
 <rect class="db" x="20" y="404" width="16" height="12" rx="3"/><text class="ts" x="44" y="415">저장소</text>
@@ -1766,17 +1766,74 @@ $('put').onclick=()=>put();$('del').onclick=()=>del();$('gc').onclick=gc;$('rese
 <tr><td><strong>Object Storage API</strong></td><td>API 서비스 + 데이터 라우팅 서비스</td><td>Spring Boot 4 · JDK 25, 상태 없음</td><td>SigV4 검증, S3 요청 해석, 클러스터 맵 캐시로 노드 고르기, GC·멀티파트 만료</td></tr>
 <tr><td><strong>메타데이터 저장소</strong></td><td>메타데이터 저장소</td><td>PostgreSQL의 별도 DB(앱 DB와 분리)</td><td>버킷 · 객체 · 세그먼트(객체 → blob 주소)</td></tr>
 <tr><td><strong>노드 배정 서비스</strong></td><td>노드 배정 서비스(같은 이름)</td><td>Go, 자체 SQLite, 한 대</td><td>하트비트(5초)로 클러스터 맵 유지, 쓸 그룹 배정, 고장 노드 대체·재복제 지시, 재균형</td></tr>
-<tr><td><strong>데이터 노드</strong> (14개)</td><td>데이터 노드(주·부)</td><td>Go, 볼륨 파일 + 노드 로컬 SQLite(<code>data.db</code>)</td><td>needle 이어 쓰기, 주→부 복제, 소거 코드 인코딩·복원, 컴팩션, 스크럽(체크섬 검사)</td></tr>
+<tr><td><strong>데이터 노드</strong> (15개)</td><td>데이터 노드(주·부)</td><td>Go, 볼륨 파일 + 노드 로컬 SQLite(<code>data.db</code>)</td><td>needle 이어 쓰기, 주→부 복제, 소거 코드 인코딩·복원, 컴팩션, 스크럽(체크섬 검사)</td></tr>
 </tbody>
 </table></div>
 <p class="tnote">SigV4 — Signature Version 4, AWS 요청 서명 방식 · GC — Garbage Collection, 안 쓰이는 데이터 회수</p>
 <ul>
 <li><strong>데이터 쪽은 객체 이름을 모른다</strong> — blob 주소 <strong>(그룹, UUID)</strong>로만 일한다. 이름 → 주소는 메타데이터 저장소의 몫이다(그림 A의 ① 계열).</li>
 <li><strong>그룹 = 같은 데이터를 나눠 가진 노드 묶음</strong> — 크기로 저장 방식을 고른다. 1 MiB 미만은 3중 복제, 1~4 MiB는 소거 코드 4+2, 4 MiB 이상은 8+4.</li>
+<li><strong>구성원은 DC·호스트에 흩는다</strong> — 호스트는 모두 다르고, 한 DC에는 DC 상한(소거 코드 m개, 복제 2개)까지만 둔다. DC 하나를 통째로 잃어도 읽힌다.</li>
 <li><strong>쓰기는 그룹 구성원 전원 성공 후 응답</strong>(강한 일관성). 하나라도 실패하면 다른 그룹으로 한 번 더 시도한다.</li>
 <li><strong>데이터 먼저, 메타데이터 나중</strong> — 두 저장소가 한 트랜잭션으로 묶이지 않으니, 사이에서 실패해 남은 고아 blob은 GC가 치운다.</li>
 <li><strong>노드 배정 서비스는 단일 장애점으로 남겼다</strong> — 교재는 Paxos/Raft로 여러 대를 묶으라 하지만, 죽어도 API의 캐시된 클러스터 맵으로 읽기는 계속된다. 멈추는 건 쓰기 배정·복구·재균형이다.</li>
-<li>모든 노드가 한 머신의 컨테이너다. zone은 흉내만 낸 것이라 내구성 숫자는 논리적으로만 맞고, 복구 비용·지연은 실측했다.</li>
+<li>모든 노드가 한 머신의 컨테이너다. DC·호스트는 이름표일 뿐이라 내구성 숫자는 논리적으로만 맞고, 복구 비용·지연은 실측했다.</li>
+</ul>
+
+<h3>Object Storage API의 헥사고날 구조</h3>
+<p>Object Storage API(Spring Boot)는 헥사고날 구조<small class="ab">(Hexagonal Architecture, Ports and Adapters · 핵심 로직을 가운데 두고, DB·외부 연결은 어댑터로 따로 붙이는 구조)</small>로 만들었다.</p>
+<figure class="chart zoom"><svg viewBox="0 0 960 520" role="img" aria-label="Object Storage API 헥사고날 구조">
+<style>.t{font:13px var(--body);fill:var(--ink)}.ts{font:12px var(--body);fill:var(--ink-soft)}.th{font:700 15px var(--body);fill:var(--ink)}.wt{font:700 13px var(--body);fill:#fff}.ws{font:11px var(--body);fill:#fff}.ex{fill:var(--stone);stroke:var(--line-strong);stroke-width:1.5}.ad{fill:var(--d5)}.pt{fill:var(--d3)}.ho{fill:rgba(138,111,176,.10);stroke:var(--d5);stroke-width:2.5}.hi{fill:rgba(61,95,168,.10);stroke:var(--d3);stroke-width:2}.hd{fill:var(--peach);stroke:var(--red);stroke-width:1.8}.la{font:700 11px var(--body);fill:var(--d5);letter-spacing:.04em}.lp{font:700 11px var(--body);fill:var(--d3);letter-spacing:.04em}.ar{stroke:var(--ink-soft);stroke-width:1.6;fill:none;marker-end:url(#xg)}</style>
+<defs><marker id="xg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--ink-soft)"/></marker></defs>
+<polygon class="ho" points="230,260 355,50 605,50 730,260 605,470 355,470"/>
+<text class="th" x="480" y="90" text-anchor="middle">어댑터 (adapter)</text>
+<polygon class="hi" points="330,260 405,135 555,135 630,260 555,385 405,385"/>
+<text class="th" x="480" y="165" text-anchor="middle">애플리케이션 서비스</text>
+<text class="ts" x="480" y="184" text-anchor="middle">ObjectService 등</text>
+<polygon class="hd" points="410,272 445,212 515,212 550,272 515,332 445,332"/>
+<text class="th" x="480" y="244" text-anchor="middle">도메인</text>
+<text class="ts" x="480" y="262" text-anchor="middle">순수 Java</text>
+<text class="t" x="480" y="285" text-anchor="middle">Segments · ETag</text>
+<text class="t" x="480" y="304" text-anchor="middle">VersioningRules</text>
+<g transform="translate(292,155) rotate(-59.2)"><rect class="ad" x="-80.0" y="-22.0" width="160" height="44" rx="5"/><text class="wt" x="0" y="-3" text-anchor="middle">S3 어댑터</text><text class="ws" x="0" y="13" text-anchor="middle">SigV4 · XML</text></g>
+<g transform="translate(292,365) rotate(59.2)"><rect class="ad" x="-80.0" y="-22.0" width="160" height="44" rx="5"/><text class="wt" x="0" y="-3" text-anchor="middle">스케줄러 · 관리</text><text class="ws" x="0" y="13" text-anchor="middle">GC · 만료 · admin</text></g>
+<g transform="translate(668,155) rotate(59.2)"><rect class="ad" x="-80.0" y="-22.0" width="160" height="44" rx="5"/><text class="wt" x="0" y="-3" text-anchor="middle">persistence</text><text class="ws" x="0" y="13" text-anchor="middle">JPA · Flyway</text></g>
+<g transform="translate(668,365) rotate(-59.2)"><rect class="ad" x="-80.0" y="-22.0" width="160" height="44" rx="5"/><text class="wt" x="0" y="-3" text-anchor="middle">cluster</text><text class="ws" x="0" y="13" text-anchor="middle">배정 · blob 읽기·쓰기</text></g>
+<g transform="translate(367,197) rotate(-59.2)"><rect class="pt" x="-65.0" y="-14.0" width="130" height="28" rx="5"/><text class="wt" x="0" y="5" text-anchor="middle">ObjectUseCase</text></g>
+<g transform="translate(367,323) rotate(59.2)"><rect class="pt" x="-65.0" y="-14.0" width="130" height="28" rx="5"/><text class="wt" x="0" y="5" text-anchor="middle">GC UseCase</text></g>
+<g transform="translate(593,197) rotate(59.2)"><rect class="pt" x="-65.0" y="-14.0" width="130" height="28" rx="5"/><text class="wt" x="0" y="5" text-anchor="middle">ObjectRepository</text></g>
+<g transform="translate(593,323) rotate(-59.2)"><rect class="pt" x="-65.0" y="-14.0" width="130" height="28" rx="5"/><text class="wt" x="0" y="5" text-anchor="middle">BlobStore</text></g>
+<rect class="ad" x="300" y="496" width="16" height="12" rx="3"/><text class="ts" x="322" y="507">어댑터 — 바깥 기술 연결</text>
+<rect class="pt" x="480" y="496" width="16" height="12" rx="3"/><text class="ts" x="502" y="507">포트 — 인터페이스</text>
+<rect class="hd" x="630" y="496" width="16" height="12" rx="3"/><text class="ts" x="652" y="507">도메인 — 핵심 규칙</text>
+<rect class="ex" x="20" y="60" width="160" height="56" rx="8"/><text class="t" x="100" y="84" text-anchor="middle">Mini Drive API</text><text class="ts" x="100" y="102" text-anchor="middle">게이트웨이 · boto3</text>
+<rect class="ex" x="20" y="404" width="160" height="56" rx="8"/><text class="t" x="100" y="428" text-anchor="middle">타이머 · 운영자</text><text class="ts" x="100" y="446" text-anchor="middle">주기 작업 · 관리 요청</text>
+<rect class="ex" x="780" y="60" width="160" height="56" rx="8"/><text class="t" x="860" y="84" text-anchor="middle">PostgreSQL</text><text class="ts" x="860" y="102" text-anchor="middle">메타데이터 DB</text>
+<rect class="ex" x="780" y="404" width="160" height="56" rx="8"/><text class="t" x="860" y="428" text-anchor="middle">노드 배정 서비스</text><text class="ts" x="860" y="446" text-anchor="middle">데이터 노드 15개</text>
+<path class="ar" d="M180,98 L268,140"/>
+<path class="ar" d="M180,422 L268,380"/>
+<path class="ar" d="M306,166 L349,190"/>
+<path class="ar" d="M306,354 L349,330"/>
+<path class="ar" d="M609,190 L652,166"/>
+<path class="ar" d="M609,330 L652,354"/>
+<path class="ar" d="M692,140 L778,98"/>
+<path class="ar" d="M692,380 L778,422"/>
+</svg><figcaption><b>그림 D</b> — Object Storage API의 패키지 구조(직접 그림). 누르면 크게 보인다.</figcaption></figure>
+<h4>헥사고날과 레이어드 아키텍처 비교</h4>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>헥사고날</th><th>레이어드</th></tr></thead>
+<tbody>
+<tr><td><strong>모양</strong></td><td>가운데 도메인, 바깥에 어댑터</td><td>위아래로 쌓은 층<br>컨트롤러 → 서비스 → 리포지토리 → DB</td></tr>
+<tr><td><strong>의존 방향</strong></td><td>안쪽으로 — 서비스는 포트(인터페이스)만 참조, 어댑터가 포트 구현</td><td>아래로 — 서비스가 DB 계층에 의존</td></tr>
+<tr><td><strong>저장소를 바꾸면</strong></td><td>어댑터만 새로 작성</td><td>서비스 코드까지 수정하는 경우가 많음</td></tr>
+</tbody>
+</table></div>
+
+<h4>헥사고날 선택 이유</h4>
+<ul>
+<li><strong>데이터 저장소를 쉽게 바꿀 수 있다</strong> — 단일 노드에서 클러스터로 바꿀 때 <code>cluster</code> 어댑터만 새로 만들었고, 도메인·서비스 코드는 거의 바뀌지 않았다.</li>
+<li><strong>교재의 구성과 그대로 대응한다</strong> — API 서비스 · 메타데이터 저장소 · 데이터 저장소가 각각 인바운드 어댑터 · <code>persistence</code> · <code>cluster</code>에 해당한다.</li>
+<li><strong>S3 처리가 한곳에 모인다</strong> — SigV4·XML 처리는 <code>adapter/in/s3</code>에만 있어서, 세그먼트·버전 규칙은 S3를 몰라도 된다.</li>
 </ul>
 
 <h2 id="talk" data-group="실전과 토론" data-title="토론거리" data-rail="토론" data-mode="미팅">토론거리</h2>
