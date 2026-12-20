@@ -1,0 +1,48 @@
+# ch10 실시간 게임 순위표 데모 — 중계 화면 http://localhost:8010
+#   게임 서비스(공개) → 순위표 서비스(내부) → Redis 정렬 집합 + PostgreSQL(point 기록·RDB 순위표)
+name: mini-leaderboard
+
+x-app: &app
+  build: ./app
+  image: mini-leaderboard-app
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_started }
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    shm_size: 512mb                     # 병렬 정렬·해시가 /dev/shm 을 쓴다
+    command: ["postgres", "-c", "work_mem=64MB", "-c", "max_wal_size=4GB", "-c", "synchronous_commit=off"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: arena
+    ports: ["127.0.0.1:15440:5432"]   # psql 로 직접 보고 싶을 때
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - { type: tmpfs, target: /var/lib/postgresql/data }   # 끄면 사라진다
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d arena"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7.4
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports: ["127.0.0.1:16390:6379"]   # redis-cli -p 16390 으로 직접 보고 싶을 때
+
+  # ── 게임 서비스 (공개). 중계 화면, 경기 판정, 에이전트 시뮬레이터 ──
+  game:
+    <<: *app
+    environment: { MODULE: game_svc, SERVICE: game, DB_DSN: "postgresql://postgres:postgres@postgres/arena" }
+    ports: ["8010:8000"]
+
+  # ── 순위표 서비스 (내부). Redis 정렬 집합과 PostgreSQL 에 점수를 쓴다 ──
+  leaderboard:
+    <<: *app
+    environment: { MODULE: leaderboard_svc, SERVICE: leaderboard, DB_DSN: "postgresql://postgres:postgres@postgres/arena" }

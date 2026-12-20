@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARENA LIVE — 실시간 순위표</title>
+<style>
+:root{
+  --bg:#101018; --panel:#191924; --panel2:#20202d; --line:#2c2c3c; --ink:#f2f2f5; --soft:#a3a3b5; --faint:#6c6c80;
+  --red:#e10600; --green:#22c55e; --purple:#a855f7; --yellow:#facc15; --blue:#38bdf8;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --row:38px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;cursor:pointer}
+.mono{font-family:var(--mono)}
+
+/* 헤더 */
+.top{display:flex;align-items:center;gap:18px;padding:0 20px;height:58px;background:#0b0b11;border-bottom:3px solid var(--red)}
+.logo{font:900 20px/1 system-ui;letter-spacing:.04em;font-style:italic}
+.logo b{color:var(--red)}
+.live{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--mono);letter-spacing:.1em;color:#fff;background:var(--red);padding:3px 8px;border-radius:3px}
+.live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+.live.off{background:#444}.live.off i{animation:none;opacity:.4}
+@keyframes blink{50%{opacity:.2}}
+.season{color:var(--soft);font-size:13px}
+.kpis{margin-left:auto;display:flex;gap:18px}
+.kpi{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.kpi b{font:700 15px var(--mono)}
+.kpi span{font-size:10.5px;color:var(--faint);letter-spacing:.03em}
+
+/* 본문 */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;padding:18px 20px 90px;max-width:1500px;margin:0 auto}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+h2{font:800 13px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 small{font:400 12px "Pretendard",system-ui;letter-spacing:0;text-transform:none;color:var(--faint)}
+.banner{display:none;margin-bottom:12px;padding:10px 14px;border-radius:8px;background:#3a1010;border:1px solid #7f1d1d;color:#fecaca}
+.banner.on{display:block}
+.banner.job{background:#2a230b;border-color:#854d0e;color:#fde68a}
+
+/* 상위권 카드 */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 18px;overflow:hidden;transition:transform .25s,border-color .25s}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.card .hd{display:flex;align-items:baseline;gap:10px}
+.card .pos{font:900 26px/1 system-ui;font-style:italic;color:#fff;min-width:46px}
+.card .nm{font:800 16px system-ui;letter-spacing:.04em}
+.card .sc{margin-left:auto;font:700 20px var(--mono)}
+.card .sub{display:flex;justify-content:space-between;color:var(--soft);font:12px var(--mono);margin-top:6px}
+.card .gap.lead{color:var(--yellow)}
+.card .st{margin-top:10px;height:22px;display:flex;align-items:center;gap:8px;font:700 12px var(--mono)}
+.card .bar{flex:1;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}
+.card .bar i{display:block;height:100%;background:var(--c);width:0}
+.card .res{padding:1px 7px;border-radius:3px}
+.card .res.w{background:var(--green);color:#052e12}
+.card .res.l{background:#3a3a4a;color:var(--soft)}
+.card .res.i{background:transparent;color:var(--faint);font-weight:400}
+.card .dots{display:flex;gap:3px;margin-top:8px}
+.card .dots i{width:16px;height:5px;border-radius:2px;background:#3a3a4a}
+.card .dots i.w{background:var(--green)}
+.card.flash{border-color:var(--green);transform:translateY(-2px)}
+.card.up{animation:up 1.2s}
+@keyframes up{0%{box-shadow:0 0 0 2px var(--green)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* 아래 두 칸 */
+.lower{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:22px}
+@media(max-width:760px){.lower{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.feed{display:flex;flex-direction:column;gap:2px;max-height:330px;overflow:auto;font-size:13px}
+.feed div{display:grid;grid-template-columns:54px 1fr;gap:8px;padding:4px 2px;border-bottom:1px solid #23232f}
+.feed .t{font:11px var(--mono);color:var(--faint);padding-top:2px}
+.feed .ov b{color:var(--green)}
+.feed .sys{color:#fca5a5}
+.feed .err{color:#fbbf24}
+.chip{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+
+.me-box .big{display:flex;align-items:baseline;gap:12px}
+.me-box .big b{font:900 30px var(--mono)}
+.me-box .big span{color:var(--soft)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btn{border:0;border-radius:6px;padding:8px 14px;font-weight:700;background:var(--red);color:#fff}
+.btn:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.g{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.btn.on{background:var(--ink);color:#111}
+.near{font:12.5px var(--mono)}
+.near div{display:grid;grid-template-columns:90px 1fr 60px;padding:2px 6px;border-radius:4px}
+.near div.me{background:#3b2a05;color:var(--yellow);font-weight:700}
+.toast{min-height:20px;font-size:12.5px;color:var(--soft)}
+
+/* 타이밍 타워 */
+.tower{background:#0b0b11;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:sticky;top:12px}
+.tw-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--red);font:900 14px system-ui;letter-spacing:.08em;font-style:italic}
+.tw-h .lap{margin-left:auto;font:700 11px var(--mono);font-style:normal;letter-spacing:0}
+.tw-sw{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.tw-sw button{border:1px solid var(--line);background:transparent;color:var(--soft);border-radius:4px;padding:2px 8px;font:700 11px var(--mono)}
+.tw-sw button.on{background:var(--ink);color:#111;border-color:var(--ink)}
+.tw-sw .sp{flex:1}
+.tw-list{position:relative;height:calc(var(--row) * 10)}
+.tw-r{position:absolute;left:0;right:0;height:var(--row);display:grid;grid-template-columns:34px 20px 6px 1fr 56px 62px;align-items:center;gap:6px;padding:0 10px 0 8px;border-bottom:1px solid #1d1d28;transition:top .7s cubic-bezier(.4,1.4,.5,1),background .4s}
+.tw-r .p{font:900 16px system-ui;font-style:italic;text-align:center}
+.tw-r .ch{font:700 10px var(--mono);text-align:center}
+.tw-r .ch.u{color:var(--green)}.tw-r .ch.d{color:var(--red)}
+.tw-r .cb{height:20px;border-radius:2px}
+.tw-r .n{font:800 14px system-ui;letter-spacing:.05em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tw-r .s{font:700 13px var(--mono);text-align:right}
+.tw-r .g{font:12px var(--mono);text-align:right;color:var(--soft)}
+.tw-r.hot{background:#15361f}
+.tw-r.you{background:#3b2a05}
+.tw-f{padding:8px 12px;font:11px/1.5 var(--mono);color:var(--faint);border-top:1px solid var(--line)}
+.tw-f b{color:var(--soft)}
+.tw-f .slow{color:#f87171}
+.tw-me{display:grid;grid-template-columns:auto 1fr 56px 62px;gap:6px;padding:8px 10px;border-top:2px dashed var(--line);font:13px var(--mono);align-items:center}
+.tw-me .p{font:900 13px var(--mono);color:var(--yellow);padding-right:4px}
+
+/* 개발자 서랍 */
+.dev-btn{position:fixed;right:18px;bottom:16px;z-index:40;background:#fff;color:#111;border:0;border-radius:999px;padding:10px 16px;font:700 13px var(--mono);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.dev{position:fixed;left:0;right:0;bottom:0;height:52vh;z-index:30;background:#0c0d12;border-top:2px solid #333;transform:translateY(100%);transition:transform .25s;display:flex;flex-direction:column}
+.dev.on{transform:none}
+.dev-tabs{display:flex;gap:2px;padding:8px 14px 0;border-bottom:1px solid var(--line)}
+.dev-tabs button{background:none;border:0;color:var(--soft);padding:8px 14px;border-bottom:2px solid transparent;font-weight:700}
+.dev-tabs button.on{color:#fff;border-color:var(--red)}
+.dev-body{flex:1;overflow:auto;padding:12px 16px 70px}
+.dev-pane{display:none}.dev-pane.on{display:block}
+.tr{font:12px/1.55 var(--mono)}
+.tr .e{display:grid;grid-template-columns:96px 58px minmax(0,1fr) 72px;gap:8px;padding:4px 0;border-bottom:1px solid #1b1c24}
+.tr .svc{font-weight:700}
+.tr .svc.game{color:#60a5fa}.tr .svc.leaderboard{color:#f472b6}
+.tr .k{color:var(--faint)}
+.tr .k.redis{color:#f87171}.tr .k.sql{color:#34d399}.tr .k.call{color:#93c5fd}
+.tr pre{margin:0;white-space:pre-wrap;word-break:break-all;color:#e5e7eb}
+.tr .ms{text-align:right;color:var(--soft)}
+.tr .bad{color:#f87171}
+.tr .note pre{color:#fbbf24}
+table.bench{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+.bench th,.bench td{border-bottom:1px solid #22232d;padding:6px 8px;text-align:left;vertical-align:top}
+.bench th{color:var(--faint);font-weight:600}
+.bench td.ms{font:700 14px var(--mono);text-align:right;white-space:nowrap}
+.bench .eng-r{color:#f87171;font-weight:700}.bench .eng-p{color:#60a5fa;font-weight:700}
+.bench details summary{cursor:pointer;color:var(--soft);font:11.5px var(--mono)}
+.bench pre{margin:4px 0 0;font:11px/1.45 var(--mono);color:#cbd5e1;white-space:pre-wrap}
+.bench .barw{height:6px;background:#22232d;border-radius:3px;margin-top:4px;min-width:80px}
+.bench .barw i{display:block;height:100%;border-radius:3px;background:#60a5fa}
+.bench tr.r .barw i{background:#f87171}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.op{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.op h3{margin:0 0 4px;font-size:13.5px}
+.op p{margin:0 0 8px;color:var(--soft);font-size:12.5px}
+.job{margin:0 0 12px;font:12px var(--mono);color:var(--soft)}
+.job .pb{height:6px;background:#22232d;border-radius:3px;margin-top:4px;overflow:hidden}
+.job .pb i{display:block;height:100%;background:var(--yellow);transition:width .4s}
+.kv{font:12px/1.7 var(--mono);color:var(--soft)}
+.kv b{color:var(--ink)}
+.hint{color:var(--faint);font-size:12px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">ARENA<b>LIVE</b></div>
+  <span class="live" id="live"><i></i>LIVE</span>
+  <span class="season" id="season">—</span>
+  <div class="kpis">
+    <div class="kpi"><b id="k-m">–</b><span>경기/초</span></div>
+    <div class="kpi"><b id="k-w">–</b><span>점수 쓰기/초</span></div>
+    <div class="kpi"><b id="k-r">–</b><span>Redis ZINCRBY</span></div>
+    <div class="kpi"><b id="k-u">–</b><span>PG UPSERT</span></div>
+    <div class="kpi"><b id="k-n">–</b><span>순위표 인원</span></div>
+  </div>
+</header>
+
+<div class="layout">
+  <main>
+    <div class="banner" id="banner"></div>
+    <h2>상위권 중계 <small>순위표 1~8위 에이전트가 지금 하는 일 · 경기 중 → 승리면 +1점</small></h2>
+    <div class="cards" id="cards"></div>
+
+    <div class="lower">
+      <section>
+        <h2>Race Control <small>추월 · 승리 · 시스템 알림</small></h2>
+        <div class="panel feed" id="feed"></div>
+      </section>
+      <section>
+        <h2>내 계정 <small>나도 한 판</small></h2>
+        <div class="panel me-box">
+          <div class="big"><b id="me-rank">–</b><span id="me-score">–</span></div>
+          <div class="btns">
+            <button class="btn" id="play">🎮 경기하기</button>
+            <button class="btn g" id="replay" title="방금 이긴 경기 결과를 같은 match_id 로 한 번 더 보낸다">↻ 같은 결과 다시 보내기</button>
+          </div>
+          <div class="toast" id="toast">경기하기를 누르면 개발자 패널 「흐름」에 쓰기·읽기 경로가 남는다.</div>
+          <div class="near" id="near"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <aside>
+    <div class="tower">
+      <div class="tw-h">순위 <span class="lap" id="tw-lap">—</span></div>
+      <div class="tw-sw">
+        <button data-eng="redis" class="on">Redis</button>
+        <button data-eng="pg">PostgreSQL</button>
+        <span class="sp"></span>
+        <button data-gap="gap" class="on">GAP</button>
+        <button data-gap="int">INT</button>
+      </div>
+      <div class="tw-list" id="tw-list"></div>
+      <div class="tw-me" id="tw-me"></div>
+      <div class="tw-f" id="tw-f">—</div>
+    </div>
+  </aside>
+</div>
+
+<button class="dev-btn" id="dev-btn">&lt;/&gt; 개발자</button>
+<div class="dev" id="dev">
+  <div class="dev-tabs">
+    <button data-tab="flow" class="on">흐름</button>
+    <button data-tab="bench">성능 비교</button>
+    <button data-tab="ops">운영</button>
+  </div>
+  <div class="dev-body">
+    <div class="dev-pane on" id="p-flow">
+      <div class="btns" style="margin-top:0">
+        <button class="btn g sm on" data-flow="you">내 경기</button>
+        <button class="btn g sm" data-flow="agent">최근 에이전트 승리</button>
+      </div>
+      <div class="tr" id="trace"><p class="hint">「경기하기」를 누르거나 「최근 에이전트 승리」를 고르면, 게임 서비스 → 순위표 서비스 → PostgreSQL·Redis 로 이어지는 호출이 순서대로 나온다.</p></div>
+    </div>
+    <div class="dev-pane" id="p-bench">
+      <div class="btns" style="margin-top:0;align-items:center">
+        <span class="hint" style="margin:0">누구의 순위를 구할까</span>
+        <button class="btn g sm" data-where="top">3위</button>
+        <button class="btn g sm" data-where="p1">상위 1%</button>
+        <button class="btn g sm on" data-where="mid">중간</button>
+        <button class="btn g sm" data-where="bottom">꼴찌</button>
+        <button class="btn sm" id="bench-run">▶ 같은 질문을 Redis·PostgreSQL 에 보내기</button>
+      </div>
+      <div id="bench-out"><p class="hint">순위표 인원(운영 탭에서 1만~500만)과 점수 인덱스를 바꿔 가며 비교해 보자. PostgreSQL 쿼리는 2.5초 안에서 최대 5번, 중앙값을 적는다.</p></div>
+    </div>
+    <div class="dev-pane" id="p-ops">
+      <div class="job" id="job"></div>
+      <div class="ops">
+        <div class="op"><h3>순위표 인원</h3><p>봇을 다시 채운다. PG 에 넣고, point 기록을 합쳐 Redis 를 만든다(복구와 같은 길).</p>
+          <div class="btns"><button class="btn g sm" data-seed="10000">1만</button><button class="btn g sm" data-seed="100000">10만</button><button class="btn g sm" data-seed="1000000">100만</button><button class="btn g sm" data-seed="5000000">500만</button></div></div>
+        <div class="op"><h3>PostgreSQL 점수 인덱스</h3><p><code>(month, score DESC)</code>. 상위 10명은 빨라지지만 「내 순위」는?</p>
+          <div class="btns"><button class="btn g sm" data-idx="1">만들기</button><button class="btn g sm" data-idx="0">지우기</button></div></div>
+        <div class="op"><h3>동점 처리</h3><p>Redis 기본은 멤버 이름 사전 역순. 「먼저 도달」은 점수 형식이 바뀌어 정렬 집합을 다시 만든다.</p>
+          <div class="btns"><button class="btn g sm" data-tie="redis">Redis 기본</button><button class="btn g sm" data-tie="same">같은 순위</button><button class="btn g sm" data-tie="time">먼저 도달 우선</button></div></div>
+        <div class="op"><h3>장애와 복구</h3><p>Redis 순위표를 날리고, PG point 기록으로 다시 만든다(교재 4단계). 장애 중에는 타워를 PostgreSQL 로 바꿔 보자.</p>
+          <div class="btns"><button class="btn sm" id="crash">💥 Redis 장애</button><button class="btn g sm" id="recover">🛠 point 기록으로 복구</button></div></div>
+        <div class="op"><h3>새 달</h3><p>달마다 키가 바뀐다. 새 키는 비어 있고 첫 승리부터 쌓인다.</p>
+          <div class="btns"><button class="btn g sm" data-month="next">다음 달 시작</button><button class="btn g sm" data-month="now">이번 달로</button></div></div>
+        <div class="op"><h3>경기 속도</h3><p>에이전트 24명 + 봇 150명이 동시에 경기한다.</p>
+          <div class="btns"><button class="btn g sm" data-speed="0">⏸ 멈춤</button><button class="btn g sm" data-speed="1">×1</button><button class="btn g sm" data-speed="3">×3</button></div></div>
+      </div>
+      <div class="kv" id="kv" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>n==null?'–':Number(n).toLocaleString('ko-KR');
+const api=async(path,opt={})=>{const r=await fetch(path,{headers:{'content-type':'application/json'},...opt});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.message||r.status),{body:j});return j;};
+const post=(p,b={})=>api(p,{method:'POST',body:JSON.stringify(b)});
+
+let engine='redis', gapMode='gap', offset=0, last=null, prevPos={}, moved={}, rows={}, agents={};
+const feed=[]; const seenEv=new Set();
+const nameOf=u=>agents[u]?.name ?? (u==='you'?'나':u);
+const colorOf=u=>agents[u]?.color ?? (u==='you'?'#facc15':'#555');
+const clock=t=>{const d=new Date(t*1000);return d.toTimeString().slice(0,8);};
+function pushFeed(html,cls='',t=Date.now()/1000){feed.unshift({html,cls,t});feed.length=Math.min(feed.length,80);}
+
+/* ── 타이밍 타워 ── */
+function drawTower(tw){
+  const list=$('#tw-list'), items=tw.items||[];
+  const lead=items[0]?.score;
+  const seen=new Set();
+  items.forEach((it,i)=>{
+    const u=it.user_id; seen.add(u);
+    let el=rows[u];
+    if(!el){el=document.createElement('div');el.className='tw-r';el.style.top=(10*38)+'px';list.appendChild(el);rows[u]=el;}
+    const prev=prevPos[u];
+    if(prev!=null && prev!==i) moved[u]={d:prev>i?'u':'d',n:Math.abs(prev-i),t:Date.now()};
+    const mv=moved[u]&&Date.now()-moved[u].t<5000?moved[u]:null;
+    const gap=i===0?'LEADER':(gapMode==='gap'?`+${lead-it.score}`:`+${items[i-1].score-it.score}`);
+    const tied=tw.tie==='same'&&items.some((x,j)=>j!==i&&x.rank===it.rank);
+    el.innerHTML=`<span class="p">${it.rank}${tied?'=':''}</span><span class="ch ${mv?mv.d:''}">${mv?(mv.d==='u'?'▲':'▼')+mv.n:''}</span><span class="cb" style="background:${colorOf(u)}"></span><span class="n">${esc(nameOf(u))}</span><span class="s">${it.score}</span><span class="g">${gap}</span>`;
+    el.classList.toggle('you',u==='you');
+    el.classList.toggle('hot',!!(mv&&mv.d==='u'));
+    requestAnimationFrame(()=>{el.style.top=(i*38)+'px';});
+  });
+  for(const u of Object.keys(rows)) if(!seen.has(u)){rows[u].remove();delete rows[u];}
+  // 추월 감지: 새로 i 위로 올라온 사람이 원래 그 자리에 있던 사람을 제쳤다
+  const newPos={};items.forEach((it,i)=>newPos[it.user_id]=i);
+  items.forEach((it,i)=>{
+    const p=prevPos[it.user_id];
+    if(p!=null&&p>i){
+      const passed=Object.keys(prevPos).filter(v=>v!==it.user_id&&prevPos[v]<p&&prevPos[v]>=i&&(newPos[v]??99)>i);
+      if(passed.length) pushFeed(`<span class="chip" style="background:${colorOf(it.user_id)}"></span><b>${esc(nameOf(it.user_id))}</b> ▲ P${i+1} — ${passed.map(v=>esc(nameOf(v))).join(', ')} 추월`,'ov');
+    }
+  });
+  prevPos=newPos;
+}
+
+/* ── 상위권 카드 ── */
+function drawCards(tw,now){
+  const items=(tw.items||[]).slice(0,8), lead=items[0]?.score;
+  $('#cards').innerHTML=items.map((it,i)=>{
+    const a=agents[it.user_id];
+    const c=colorOf(it.user_id);
+    let st='<span class="res i">봇 — 중계 대상 아님</span>', dots='';
+    if(a){
+      const since=now-a.result_at;
+      if(a.state==='경기 중'){const p=Math.min(100,(now-a.started)/a.dur*100);st=`<span>경기 중</span><span class="bar"><i style="width:${p}%"></i></span>`;}
+      else if(a.state==='승리'&&since<2.5) st='<span class="res w">WIN +1</span><span class="res i">ZINCRBY</span>';
+      else if(a.state==='패배'&&since<2.5) st='<span class="res l">LOSS</span><span class="res i">점수 그대로</span>';
+      else if(a.state==='대기') st='<span class="res i">대기</span>';
+      else st='<span class="res i">다음 경기 준비</span>';
+      dots=`<div class="dots">${[...a.last].reverse().map(w=>`<i class="${w?'w':''}"></i>`).join('')}</div>`;
+    }
+    const flash=a&&a.state==='승리'&&now-a.result_at<1.2;
+    const up=moved[it.user_id]&&moved[it.user_id].d==='u'&&Date.now()-moved[it.user_id].t<1500;
+    return `<div class="card${flash?' flash':''}${up?' up':''}" style="--c:${c}">
+      <div class="hd"><span class="pos">P${it.rank}</span><span class="nm">${esc(nameOf(it.user_id))}</span><span class="sc">${it.score}</span></div>
+      <div class="sub"><span class="gap ${i===0?'lead':''}">${i===0?'LEADER':'GAP +'+(lead-it.score)}</span><span>${a?`접속 뒤 승률 ${a.matches?Math.round(a.wins/a.matches*100):0}% · ${a.matches}경기`:''}</span></div>
+      <div class="st">${st}</div>${dots}</div>`;
+  }).join('')||'<p class="hint">순위표가 비어 있다.</p>';
+}
+
+/* ── 피드 ── */
+function takeEvents(evs){
+  for(const e of evs){
+    const id=e.t+':'+e.uid+':'+e.kind; if(seenEv.has(id))continue; seenEv.add(id);
+    if(e.kind==='win'){
+      const inTop=prevPos[e.uid]!=null;
+      if(inTop) pushFeed(`<span class="chip" style="background:${colorOf(e.uid)}"></span>${esc(nameOf(e.uid))} 승리 → ${e.score}점`,'',e.t);
+    }else if(e.kind==='sys') pushFeed('⚠ '+esc(e.text),'sys',e.t);
+    else if(e.kind==='error'&&!feed.some(f=>f.cls==='err'&&Date.now()/1000-f.t<5)) pushFeed('점수 쓰기 실패 — '+esc(e.text),'err',e.t);
+  }
+  $('#feed').innerHTML=feed.map(f=>`<div class="${f.cls}"><span class="t">${clock(f.t)}</span><span>${f.html}</span></div>`).join('')||'<p class="hint">아직 조용하다.</p>';
+}
+
+/* ── 내 계정 ── */
+function drawMe(m,tw){
+  const box=$('#near'), tm=$('#tw-me');
+  if(!m||m.error||!m.me){box.innerHTML=`<p class="hint">${esc(m?.error||'순위표에 아직 없다')}</p>`;$('#me-rank').textContent='–';$('#me-score').textContent='';tm.innerHTML='';return;}
+  $('#me-rank').textContent='#'+fmt(m.me.rank);
+  $('#me-score').textContent=`${m.me.score}점 · ${tw.total?'상위 '+(m.me.rank/tw.total*100).toFixed(1)+'%':''}`;
+  box.innerHTML=m.near.map(x=>`<div class="${x.user_id==='you'?'me':''}"><span>#${fmt(x.rank)}</span><span>${esc(nameOf(x.user_id))}</span><span style="text-align:right">${x.score}</span></div>`).join('');
+  const lead=tw.items?.[0]?.score??0;
+  tm.innerHTML=`<span class="p">P${fmt(m.me.rank)}</span><span style="color:var(--yellow);font-weight:700">나</span><span style="text-align:right;font-weight:700">${m.me.score}</span><span style="text-align:right;color:var(--soft)">+${lead-m.me.score}</span>`;
+}
+
+/* ── 폴링 ── */
+async function tick(){
+  try{
+    const d=await api('/api/live?engine='+engine);
+    offset=d.now-Date.now()/1000; agents=d.agents; last=d;
+    const tw=d.tower;
+    $('#season').textContent=`${tw.month||d.cfg.month} 시즌 · 키 leaderboard_${(tw.month||d.cfg.month).replace('-','_')}`;
+    const s=d.stats;
+    $('#k-m').textContent=s.matches_ps; $('#k-w').textContent=s.wins_ps;
+    $('#k-r').textContent=s.redis_ms!=null?s.redis_ms+'ms':'–'; $('#k-u').textContent=s.upsert_ms!=null?s.upsert_ms+'ms':'–';
+    $('#k-n').textContent=fmt(tw.total);
+    $('#live').classList.toggle('off',!!d.sim.paused||d.sim.speed==0);
+    const b=$('#banner');
+    if(d.cfg.redis_down==='1'){b.className='banner on';b.innerHTML='💥 <b>Redis 장애</b> — 정렬 집합이 사라졌다. 점수 쓰기는 PG point 기록까지만 되고 실패한다. 타워를 PostgreSQL 로 바꾸거나 개발자 › 운영에서 복구하자.';}
+    else if(d.sim.paused){b.className='banner on job';b.innerHTML=`⏳ ${esc(d.sim.why)} · ${esc(d.job.step||'')}`;}
+    else b.className='banner';
+    if(tw.error){$('#tw-list').innerHTML=`<p class="hint" style="padding:12px">${esc(tw.error)}</p>`;rows={};prevPos={};}
+    else{ if(!Object.keys(rows).length)$('#tw-list').innerHTML=''; drawTower(tw); }
+    const cmd=engine==='redis'?`ZREVRANGE ${'leaderboard_'+(tw.month||'').replace('-','_')}${d.cfg.tie==='time'?':tie':''} 0 9 WITHSCORES`:'SELECT … ROW_NUMBER() OVER (ORDER BY score DESC …) … LIMIT 10';
+    $('#tw-f').innerHTML=`조회 <b class="${tw.ms>100?'slow':''}">${tw.ms??'–'}ms</b> · 내 순위 <b class="${lastMe?.ms>100?'slow':''}">${lastMe?.ms??'–'}ms</b> · 동점 ${({redis:'Redis 기본',same:'같은 순위',time:'먼저 도달'})[d.cfg.tie]}<br>${esc(cmd)}`;
+    $('#tw-lap').textContent=`${fmt(tw.total)}명`;
+    drawCards(tw,d.now); takeEvents(d.events); lastTw=tw; if(lastMe)drawMe(lastMe,tw);
+    if($('#dev').classList.contains('on')&&$('#p-ops').classList.contains('on')) drawJob(d.job,d.cfg);
+  }catch(e){ $('#tw-f').textContent='연결 오류: '+e.message; }
+  setTimeout(tick,engine==='pg'?300:700);
+}
+// 내 순위는 따로 읽는다 (PostgreSQL 이면 수 초 걸린다)
+let lastMe=null, lastTw={items:[]};
+async function meTick(){
+  try{lastMe=await api('/api/me?engine='+engine);drawMe(lastMe,lastTw);}catch(e){}
+  setTimeout(meTick,1000);
+}
+// 진행 막대만 부드럽게
+setInterval(()=>{if(last)drawCards(last.tower,Date.now()/1000+offset);},200);
+
+$$('[data-eng]').forEach(b=>b.onclick=()=>{engine=b.dataset.eng;$$('[data-eng]').forEach(x=>x.classList.toggle('on',x===b));prevPos={};});
+$$('[data-gap]').forEach(b=>b.onclick=()=>{gapMode=b.dataset.gap;$$('[data-gap]').forEach(x=>x.classList.toggle('on',x===b));});
+
+/* ── 내 경기 ── */
+let youTrace=null;
+$('#play').onclick=async()=>{
+  $('#play').disabled=true;
+  try{const r=await post('/api/play',{engine});youTrace=r.trace;
+    $('#toast').innerHTML=r.win?`<b style="color:var(--green)">승리!</b> ${r.score}점 · ${fmt(r.me?.rank)}위`:'<b>패배</b> — 순위표 서비스를 부르지 않았다';
+    showTrace('you');
+  }catch(e){$('#toast').textContent='실패: '+e.message;youTrace=e.body?.trace;showTrace('you');}
+  $('#play').disabled=false;
+};
+$('#replay').onclick=async()=>{
+  try{const r=await post('/api/replay');youTrace=r.trace;$('#toast').innerHTML=r.dup?'같은 match_id 라 <b>점수가 오르지 않았다</b> (멱등)':'다시 보냈다';showTrace('you');}
+  catch(e){$('#toast').textContent=e.message;}
+};
+
+/* ── 개발자 서랍 ── */
+$('#dev-btn').onclick=()=>$('#dev').classList.toggle('on');
+$$('.dev-tabs button').forEach(b=>b.onclick=()=>{$$('.dev-tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.dev-pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.tab));if(b.dataset.tab==='ops')loadState();});
+
+function renderTrace(tr,title){
+  if(!tr||!tr.length)return '<p class="hint">아직 기록이 없다.</p>';
+  return `<p class="hint" style="margin:0 0 6px">${esc(title)}</p>`+tr.map(e=>`<div class="e ${e.kind}"><span class="svc ${e.svc}">${e.svc}</span><span class="k ${e.kind}">${e.kind==='call'?'→ '+e.to:e.kind}</span><pre class="${e.error?'bad':''}">${esc(e.text)}${e.error?'\n✗ '+esc(e.error):''}${e.info&&e.kind!=='call'?'  → '+esc(e.info):''}</pre><span class="ms">${e.ms!=null?e.ms+'ms':''}</span></div>`).join('');
+}
+async function showTrace(which){
+  $$('[data-flow]').forEach(x=>x.classList.toggle('on',x.dataset.flow===which));
+  if(which==='you')$('#trace').innerHTML=renderTrace(youTrace,'내 경기: 게임 서비스 판정 → 순위표 서비스 쓰기 → 내 순위 읽기');
+  else{const r=await api('/api/agent-trace');$('#trace').innerHTML=renderTrace(r.trace,`${r.agent} 의 최근 승리 (시뮬레이터)`);}
+}
+$$('[data-flow]').forEach(b=>b.onclick=()=>showTrace(b.dataset.flow));
+
+/* 성능 비교 */
+let where='mid';
+$$('[data-where]').forEach(b=>b.onclick=()=>{where=b.dataset.where;$$('[data-where]').forEach(x=>x.classList.toggle('on',x===b));});
+$('#bench-run').onclick=async()=>{
+  const btn=$('#bench-run');btn.disabled=true;$('#bench-out').innerHTML='<p class="hint">돌리는 중… (인원이 많고 인덱스가 없으면 수십 초 걸린다)</p>';
+  try{
+    const r=await post('/api/admin/bench',{where});
+    const mx=Math.max(...r.results.map(x=>x.ms));
+    $('#bench-out').innerHTML=`<p class="hint" style="margin:0">대상 <b>${esc(r.user_id)}</b> · ${fmt(r.rank)}위 / ${fmt(r.n)}명 · 점수 인덱스 <b>${r.index?'있음':'없음'}</b></p>
+    <table class="bench"><tr><th>질문</th><th>저장소</th><th>명령 / SQL</th><th>비용</th><th style="text-align:right">중앙값</th></tr>
+    ${r.results.map(x=>`<tr class="${x.engine==='Redis'?'r':''}"><td>${esc(x.what)}</td><td class="${x.engine==='Redis'?'eng-r':'eng-p'}">${esc(x.engine)}</td>
+      <td><details><summary>${esc(x.cmd.split('\n').find(l=>l.trim())||x.cmd).slice(0,70)}…</summary><pre>${esc(x.cmd)}</pre>${x.plan.length?`<pre style="color:#93c5fd">${esc(x.plan.join('\n'))}</pre>`:''}</details></td>
+      <td>${esc(x.cost)}</td><td class="ms">${x.ms}ms<div class="barw"><i style="width:${Math.max(1,x.ms/mx*100)}%"></i></div><span class="hint">${x.runs}회</span></td></tr>`).join('')}</table>`;
+  }catch(e){$('#bench-out').innerHTML=`<p class="hint">${esc(e.message)}</p>`;}
+  btn.disabled=false;
+};
+
+/* 운영 */
+function drawJob(j,c){
+  if(!j||!j.name){$('#job').innerHTML='';return;}
+  const st={running:'⏳ 진행 중',done:'✔ 끝',error:'✗ 실패'}[j.state]||j.state;
+  $('#job').innerHTML=`${st} · <b>${esc(j.name)}</b>${j.state==='running'?' · '+esc(j.step||''):''} ${j.secs?'· '+j.secs+'초':''} ${j.msg?'· '+esc(j.msg):''}<div class="pb"><i style="width:${j.state==='running'?(j.pct||0):100}%"></i></div>`;
+  $$('[data-tie]').forEach(x=>x.classList.toggle('on',x.dataset.tie===c.tie));
+  $$('[data-idx]').forEach(x=>x.classList.toggle('on',x.dataset.idx===c.index));
+  $$('[data-speed]').forEach(x=>x.classList.toggle('on',x.dataset.speed===String(c.speed)));
+  $$('[data-seed]').forEach(x=>x.classList.toggle('on',x.dataset.seed===c.players));
+}
+async function loadState(){
+  try{const s=await api('/api/admin/state');drawJob(s.job,s.cfg);
+    $('#kv').innerHTML=`Redis 키 <b>${esc(s.key)}</b> · ZCARD <b>${fmt(s.redis?.card)}</b> · 메모리 <b>${esc(s.redis?.mem??'장애')}</b>${s.redis?.tie_key?' · 합친 점수 키 있음':''}<br>
+    PG leaderboard <b>${esc(s.pg.lb)}</b> (인덱스 ${esc(s.pg.lb_idx)}) · point_history <b>${esc(s.pg.ph)}</b> · 약 ${fmt(s.pg.ph_rows)}행`;
+  }catch(e){$('#kv').textContent=e.message;}
+}
+setInterval(()=>{if($('#dev').classList.contains('on')&&$('#p-ops').classList.contains('on'))loadState();},3000);
+const act=async(p,b)=>{try{await post(p,b);setTimeout(loadState,300);}catch(e){alert(e.message);}};
+$$('[data-seed]').forEach(b=>b.onclick=()=>{if(+b.dataset.seed>=1000000&&!confirm(`봇 ${fmt(+b.dataset.seed)}명을 다시 채운다. 500만 명이면 2~3분 걸린다.`))return;act('/api/admin/seed',{n:+b.dataset.seed});});
+$$('[data-idx]').forEach(b=>b.onclick=()=>act('/api/admin/index',{on:b.dataset.idx==='1'}));
+$$('[data-tie]').forEach(b=>b.onclick=()=>act('/api/admin/tie',{mode:b.dataset.tie}));
+$$('[data-speed]').forEach(b=>b.onclick=()=>act('/api/speed',{speed:b.dataset.speed}));
+$$('[data-month]').forEach(b=>b.onclick=()=>{act('/api/admin/month',{dir:b.dataset.month});prevPos={};pushFeed(b.dataset.month==='next'?'🏁 새 달 — 새 키로 시작':'이번 달 키로 돌아옴','sys');});
+$('#crash').onclick=()=>{act('/api/admin/crash');};
+$('#recover').onclick=()=>act('/api/admin/recover');
+
+// #dev=flow|bench|ops 로 열면 개발자 패널이 그 탭으로 열린다
+const hm=location.hash.match(/dev=(\w+)/);
+if(hm){$('#dev').classList.add('on');$(`.dev-tabs [data-tab="${hm[1]}"]`)?.click();}
+tick();meTick();
+</script>
+</body>
+</html>
