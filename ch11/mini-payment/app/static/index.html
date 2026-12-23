@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mini-payment — 원장을 블록체인에 두면</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232f62f2'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h8' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#141a2e;--soft:#5c667f;--line:#dbe1ee;--fill:#f3f5fa;--fill2:#e5eaf6;--main:#2f62f2;--main2:#e8eeff;--ok:#087a55;--ok2:#e3f6ee;--bad:#cf2f3c;--bad2:#fdebed;--chain:#6040d0;--chain2:#f2efff;--shadow:0 1px 2px rgba(20,30,70,.05),0 8px 24px rgba(20,30,70,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable","Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+main{max-width:1200px;margin:0 auto;padding:20px 24px}
+h1{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.3;margin:0 0 2px}
+.lead{color:var(--soft);margin:0 0 16px}
+.tests{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tests button{position:relative;font:inherit;color:inherit;text-align:left;background:var(--card);border:0;border-radius:16px;padding:14px 48px 14px 18px;cursor:pointer;box-shadow:var(--shadow);transition:background .2s,color .2s,transform .2s,box-shadow .2s}
+.tests button::after{content:"";position:absolute;right:16px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:var(--main) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M10.5 8.2v9.6l7.6-4.8z' fill='%23fff'/%3E%3C/svg%3E")}
+.tests button.first{box-shadow:0 0 0 2px var(--main),var(--shadow)}
+.tests button[aria-pressed=true]::after{background-color:rgba(255,255,255,.22)}
+.tests button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 2px 4px rgba(20,30,70,.06),0 14px 32px rgba(20,30,70,.12)}
+.tests button[aria-pressed=true]{background:var(--main);color:#fff;box-shadow:0 8px 24px rgba(47,98,242,.3)}
+.tests button:disabled{cursor:default}
+.tests button:disabled:not([aria-pressed=true]){opacity:.6}
+.tests button:focus-visible{outline:3px solid #9db6ff;outline-offset:2px}
+.tests b{display:block;font-size:17px;letter-spacing:-.02em}
+.tests span{font-size:14px;color:var(--soft)}
+.tests button[aria-pressed=true] span{color:#fff}
+.now{display:flex;align-items:center;min-height:44px;margin:12px 0 8px;font-size:21px;font-weight:750;letter-spacing:-.025em}
+.now i{flex:none;display:grid;place-items:center;min-width:30px;height:30px;font-style:normal;font-size:15px;letter-spacing:0;background:var(--main);color:#fff;border-radius:99px;padding:0 9px;margin-right:11px}
+.now.err{color:var(--bad)}
+.board{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:10px 0 12px}
+.flow{overflow-x:auto}
+.flow svg{display:block;width:100%;min-width:900px;font-family:inherit}
+.flow text{fill:var(--ink)}
+.flow .s{font-size:13px;fill:var(--soft)}.flow .t{font-size:17px;font-weight:750;letter-spacing:-.02em}.flow .m{text-anchor:middle}.flow .e{text-anchor:end}
+.flow .box{fill:#fff;stroke:var(--line);stroke-width:1.5;transition:fill .25s,stroke .25s}
+.flow #n-pay .box{fill:var(--fill2);stroke:#b4c0dc}
+.flow .store{fill:var(--fill)}.flow .tx{fill:var(--fill2)}
+.flow .store.chain{fill:var(--chain2)}.flow .tx.chain{fill:#e2dbff}
+.flow .edge{fill:none;stroke:#a7b1c8;stroke-width:1.8;stroke-linejoin:round;marker-end:url(#ar)}
+.flow #e-ans{stroke-dasharray:6 5}
+.flow .edge.on{stroke:var(--main);stroke-width:3;marker-end:url(#arOn)}
+.flow .edge.bad{stroke:var(--bad);stroke-width:3;marker-end:url(#arBad)}
+.flow .on>.box{stroke:var(--main);stroke-width:2;fill:var(--main2)}.flow .on>.s{fill:#234fd0;font-weight:700}
+.flow .bad>.box{stroke:var(--bad);stroke-width:2;fill:var(--bad2)}.flow .bad>.s,.flow .s.bad{fill:var(--bad);font-weight:700}
+.flow .pill rect{fill:var(--main)}.flow .pill.bad rect{fill:var(--bad)}.flow .pill text{fill:#fff;font-size:13px;font-weight:700;text-anchor:middle}
+.flow .pill .oid{font-size:12px;font-weight:600}
+.flow .stop{fill:var(--bad);font-size:15px;font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 11px}
+.col{background:var(--fill);border-radius:16px;padding:10px 14px 14px;display:flex;flex-direction:column;transition:box-shadow .3s}
+.col.bad{box-shadow:inset 0 0 0 2px var(--bad)}
+.col h2{font-size:19px;font-weight:800;letter-spacing:-.025em;margin:0}
+.col .sub{font-size:14px;color:var(--soft);margin-bottom:8px}
+@media(min-width:861px){.col h2,.col .sub{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:2px 14px;border-radius:12px}
+.row span{font-weight:650}
+.row span small{margin-left:8px;font-size:13px;font-weight:400;color:var(--soft)}
+.row b{font-size:24px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row b.zero{color:#6b758e}
+.row.x{background:var(--bad2);color:var(--bad)}.row.x small{color:inherit}
+.verdict{flex:1;margin-top:8px;padding:12px 14px;border-radius:12px;background:#fff;color:var(--soft);font-size:15px;min-height:74px}
+.verdict b{display:block;font-size:16px}
+.ok .verdict{background:var(--ok2);color:var(--ok)}.bad .verdict{background:var(--bad2);color:var(--bad)}
+.flow .blk rect{fill:var(--chain)}.flow .blk.x rect{fill:var(--bad)}.flow .blk text{fill:#fff;font-size:12px;font-weight:700;text-anchor:middle}
+.flow .link{stroke:var(--chain);stroke-width:2}
+@media(max-width:860px){.tests,.cols{grid-template-columns:minmax(0,1fr)}.tests{gap:8px}.col{padding-top:16px}main{padding:18px 14px}h1{font-size:25px}.now{font-size:18px}.verdict{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>결제 원장을 블록체인에 두면 무엇이 달라질까</h1>
+  <p class="lead">18,000원 결제 하나를 세 방식에 똑같이 보냅니다. 결제 길은 같고, 지갑과 원장에 저장하는 마지막 구간만 다릅니다.</p>
+  <div class="tests" id="tests"></div>
+  <div class="now" id="now" role="status"></div>
+  <div class="board">
+    <div class="flow" id="flow" tabindex="0" aria-label="데이터 흐름 그림"></div>
+    <div class="cols" id="cols"></div>
+  </div>
+</main>
+<script>
+const $=i=>document.getElementById(i), won=n=>n.toLocaleString('ko-KR')+'원'
+const STORES={split:['DB 따로 쓰기','PostgreSQL에 지갑, 원장을 차례로 저장'],onetx:['DB 한 트랜잭션','PostgreSQL에 둘을 묶어 저장'],chain:['블록체인','컨트랙트 하나에 둘을 묶어 저장']}
+const T={
+ normal:{name:'정상 결제',desc:'아무 문제 없을 때의 모습',
+  end:{split:'원장과 지갑이 PSP와 같습니다.',onetx:'원장과 지갑이 PSP와 같습니다.',chain:'블록 하나에 원장과 지갑이 함께 저장됐습니다.'},
+  sum:'문제가 없으면 세 방식의 결과는 같습니다'},
+ lost:{name:'응답이 사라져 다시 기록',desc:'같은 결제를 두 번 적게 될까?',
+  end:{split:'지갑은 주문 ID를 확인하지 않아 또 올렸습니다.',onetx:'주문 A1이 이미 있어 다시 적지 않았습니다.',chain:'주문 A1이 이미 있어 컨트랙트가 거절했습니다.'},
+  sum:'지갑과 원장을 한 번에 저장하면, 블록체인이 아니어도 막을 수 있습니다'},
+ tamper:{name:'잔액 몰래 고치기',desc:'지갑만 100만 원 올린다면?',
+  end:{split:'그대로 고쳐졌습니다. 원장에는 흔적이 없습니다.',onetx:'그대로 고쳐졌습니다. 원장에는 흔적이 없습니다.',chain:'거절됐고, 시도한 기록도 남았습니다.'},
+  sum:'몰래 고친 잔액은 블록체인만 막았습니다'},
+ cancel:{name:'PSP에서만 결제 취소',desc:'환불됐는데 우리 장부는 모른다면?',
+  mid:'돈은 돌아갔는데 장부에는 남아 있습니다.',
+  end:{split:'대조로 찾아 고쳤습니다.',onetx:'대조로 찾아 고쳤습니다.',chain:'블록체인도 대조한 뒤에야 고쳤습니다.'},
+  sum:'블록체인을 써도 PSP와의 대조는 필요합니다'}}
+const FN={record:'결제',reverse:'반대',setBalance:'잔액'}
+function put(el,h){ if(el._h!==h){ el._h=h; el.innerHTML=h } }
+const IDS=Object.keys(STORES), OID='A1', PILL='18,000원', ADD='+18,000', LADD=OID+' · +18,000'
+
+// ── 구조도 ── 저장소 세 칸은 아래 카드 세 칸과 세로로 줄을 맞춘다
+const EDGE={buy:'M284 49H412',ask:'M716 38H844',ans:'M848 66H720',
+ splitW:'M566 84V120H150V186',splitL:'M566 84V120H218V186',onetx:'M566 84V186',chain:'M566 84V120H948V186',
+ aSplit:'M566 326V304H96V268',aOnetx:'M566 326V304H478V268',aChain:'M566 326V304H860V278'}
+const LABEL={buy:'결제 요청',ask:'승인 요청',ans:'승인 결과',save:'지갑과 원장에 저장',admin:'지갑만 직접 고치기'}
+const TX={split:'',onetx:'트랜잭션 하나',chain:'컨트랙트 함수 하나'}
+function store(s,x,tech){
+  const box=(k,dx,n,h)=>`<g id="${s}-${k}"><rect class="box" x="${x+dx}" y="216" width="160" height="48" rx="8"/><text class="t m" x="${x+dx+80}" y="237" style="font-size:15px">${n}</text><text class="s m" x="${x+dx+80}" y="255">${h}</text></g>`
+  const tx=s=='split'?`<rect class="tx ${s}" x="${x+8}" y="190" width="172" height="82" rx="10"/><rect class="tx ${s}" x="${x+188}" y="190" width="172" height="82" rx="10"/><text class="s m" id="split-note1" x="${x+94}" y="208">트랜잭션 1</text><text class="s m" id="split-note2" x="${x+274}" y="208">트랜잭션 2</text>`
+    :`<rect class="tx ${s}" x="${x+8}" y="190" width="352" height="82" rx="10"/><text class="s m" id="${s}-note" x="${x+184}" y="208">${TX[s]}</text>`
+  return `<rect class="store ${s}" x="${x+1}" y="150" width="366" height="134" rx="12"/><text class="t" x="${x+14}" y="175" style="font-size:16px">${STORES[s][0]}</text><g id="${s}-tech"><text class="s e" x="${x+354}" y="175">${tech}</text></g>${tx}${box('wallet',16,'지갑','판매자 잔액')}${box('ledger',192,'원장','거래 기록')}`
+}
+function drawFlow(admin){
+  const node=(id,x,w,n,h)=>`<g id="n-${id}"><rect class="box" x="${x}" y="14" width="${w}" height="70" rx="10"/><text class="t m" x="${x+w/2}" y="45">${n}</text><text class="s m" x="${x+w/2}" y="66">${h}</text></g>`
+  const mk=(id,c,z)=>`<marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="${z}" markerHeight="${z}" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`
+  const lab=(k,x,y,c)=>`<text class="s ${c}" id="l-${k}" x="${x}" y="${y}">${LABEL[k]}</text>`
+  $('flow').innerHTML=`<svg viewBox="-10 0 1152 ${admin?380:292}" role="img" aria-labelledby="ft fd"><title id="ft">결제 데이터 흐름</title>
+<desc id="fd">구매자의 결제를 결제 서비스가 받아 PSP의 승인을 얻고, 세 저장소의 지갑과 원장에 저장한다. DB 따로 쓰기만 트랜잭션 두 개로 나눠 저장한다.</desc>
+<defs>${mk('ar','#a7b1c8',11)}${mk('arOn','#2f62f2',15)}${mk('arBad','#cf2f3c',15)}</defs>
+${node('buyer',84,200,'구매자','주문 A1 · 18,000원')}${node('pay',416,300,'결제 서비스','접수 · 재시도 · 대조')}${node('psp',848,200,'PSP','외부 결제 대행사')}
+${store('split',0,'PostgreSQL')}${store('onetx',382,'PostgreSQL')}${store('chain',764,'로컬 이더리움')}
+${admin?`<g id="n-admin"><rect class="box" x="466" y="326" width="200" height="48" rx="10"/><text class="t m" x="566" y="356">관리자</text></g>`:''}
+${Object.entries(EDGE).filter(([k])=>admin||k[0]!='a'||k=='ask'||k=='ans').map(([k,p])=>`<path class="edge" id="e-${k}" d="${p}"/>`).join('')}
+${lab('buy',348,38,'m')}${lab('ask',782,27,'m')}${lab('ans',782,86,'m')}${lab('save',580,108,'')}${admin?lab('admin',680,322,''):''}
+<g id="top"></g></svg>`
+}
+
+// ── 장면 ── go: 데이터가 지나는 선, set: 상자에 적을 글, show: 이때 카드에 공개할 실제 값 [찍은 순번, 항목]
+const PAY=[
+ {n:1,cap:'구매자가 주문 A1, 18,000원을 결제합니다',go:['buy'],lab:'buy'},
+ {n:2,cap:'결제 서비스가 PSP에 승인을 요청합니다',go:['ask'],lab:'ask'},
+ {n:3,cap:'PSP가 승인했습니다. 이제 우리 장부에 저장해야 합니다',go:['ans'],lab:'ans',show:[0,{split:['paid'],onetx:['paid'],chain:['paid']}]}]
+// 원장에는 주문 ID가 남고 지갑은 잔액만 바뀐다
+const both=v=>({'onetx-wallet':v,'onetx-ledger':OID+' · '+v,'chain-wallet':v,'chain-ledger':OID+' · '+v})
+const LW=['ledger','wallet'], LWs={split:LW,onetx:LW,chain:LW}
+const SAVE=[
+ {n:4,cap:'지갑과 원장에 저장합니다. DB 따로 쓰기는 지갑부터 저장합니다',go:['splitW','onetx','chain'],lab:'save',set:{'split-wallet':ADD,...both(ADD)},show:[0,{split:['wallet'],onetx:LW,chain:LW}]},
+ {n:4,cap:'DB 따로 쓰기는 원장을 한 번 더 저장합니다',go:['splitL'],lab:'save',set:{'split-ledger':LADD},show:[0,LWs]}]
+const PLAY={
+ normal:[...PAY,...SAVE],
+ lost:[...PAY,SAVE[0],
+  {n:5,cap:'저장했다는 응답이 사라졌습니다. 결제 서비스는 저장됐는지 모릅니다',go:['splitW','onetx','chain'],lost:true,pill:'응답',judge:true,hold:1900},
+  {n:6,cap:'같은 주문 A1을 다시 저장합니다',go:['splitW','onetx','chain'],lab:'save',text:'다시 저장',set:{'split-wallet':'+18,000 두 번','split-note1':'주문 ID 확인 안 함','onetx-note':'주문 A1이 이미 있어 저장하지 않음','chain-note':'주문 A1이 이미 있어 거절'},red:['split-wallet'],show:[1,{split:['wallet'],onetx:LW,chain:LW}],judge:true},
+  {n:6,cap:'DB 따로 쓰기는 이어서 원장도 저장합니다',go:['splitL'],lab:'save',text:'다시 저장',set:{'split-ledger':LADD},show:[1,LWs],judge:true}],
+ tamper:[...PAY,...SAVE,
+  {n:5,cap:'관리자가 결제 서비스를 거치지 않고 지갑만 100만 원 올립니다',go:['aSplit','aOnetx','aChain'],lab:'admin',pill:'+100만 원',oid:'주문 ID 없음',bad:true,set:{'split-wallet':'+1,000,000','onetx-wallet':'+1,000,000','chain-note':'잔액만 고치는 함수가 없어 거절'},red:['split-wallet','onetx-wallet'],block:true,show:[1,LWs],judge:true}],
+ cancel:[...PAY,...SAVE,
+  {n:5,cap:'PSP가 결제를 취소해 돈이 돌아갔습니다. 결제 서비스는 아직 모릅니다',go:[],set:{'n-psp':'결제 취소됨'},red:['n-psp'],show:[1,{split:['paid'],onetx:['paid'],chain:['paid']}],judge:true,hold:2200},
+  {n:6,cap:'대조: PSP의 정산 기록을 가져와 우리 장부와 비교합니다',go:['ans'],lab:'ans',text:'정산 기록 가져오기',pill:'취소 기록',judge:true},
+  {n:7,cap:'장부에만 남은 결제를 찾아 반대 기록을 덧붙입니다',go:['splitW','splitL','onetx','chain'],lab:'save',text:'반대 기록 저장',pill:'−18,000원',set:{'split-wallet':'−18,000','split-ledger':OID+' · −18,000','split-note1':'같은 트랜잭션','split-note2':'같은 트랜잭션',...both('−18,000')},show:[2,LWs],judge:true}]}
+
+// ── 재생 ──
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)), calm=matchMedia('(prefers-reduced-motion:reduce)')
+const V={id:null,playing:false,done:false,judge:false,cap:'',n:0,cols:{},blocks:[]}
+const zero=()=>Object.fromEntries(IDS.map(s=>[s,{paid:0,ledger:0,wallet:0}]))
+const svgEl=(h)=>{ const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.innerHTML=h; $('top').append(g); return g }
+
+// 선 하나를 따라 데이터를 옮긴다. to 는 멈출 지점(0~1), back 이면 거꾸로 간다
+function move(k,text,{oid='주문 '+OID,bad=false,back=false,to=1}={}){
+  const p=$('e-'+k), len=p.getTotalLength(), w=Math.max(text.length*9,oid.length*8.5)+22
+  if(calm.matches) return sleep(500)
+  const g=svgEl(`<rect x="${-w/2}" y="-20" width="${w}" height="40" rx="11"/><text class="oid" y="-4">${oid}</text><text y="13">${text}</text>`)
+  g.setAttribute('class','pill'+(bad?' bad':''))
+  return new Promise(done=>{
+    let t0; const ms=1100
+    const f=t=>{ t0??=t; const x=Math.min(1,(t-t0)/ms), q=(x<.5?2*x*x:1-2*(1-x)**2)*to, a=p.getPointAtLength(len*(back?1-q:q))
+      g.setAttribute('transform',`translate(${a.x} ${a.y})`)
+      if(x<1) requestAnimationFrame(f); else { g.remove(); done() } }
+    requestAnimationFrame(f)
+  })
+}
+async function scene(c,frames){
+  document.querySelectorAll('.edge').forEach(e=>e.classList.remove('on','bad'))
+  document.querySelectorAll('.flow .on').forEach(e=>e.classList.remove('on'))
+  $('top').innerHTML=''
+  V.cap=c.cap; V.n=c.n; draw()
+  if(c.lab) $('l-'+c.lab).textContent=`${c.n}. ${c.text||LABEL[c.lab]}`
+  const red=c.bad||c.lost
+  c.go.forEach(k=>{ const e=$('e-'+k); $('top').before(e); if(!c.lost) e.classList.add(red?'bad':'on') })
+  const frame=c.show?await frames(c.show[0]):null
+  await Promise.all(c.go.map(k=>move(k,c.pill||PILL,{oid:c.oid,bad:red,back:c.lost,to:c.lost?46/$('e-'+k).getTotalLength():1})))
+  if(c.lost) svgEl([[150,'e',-14],[566,'',14],[948,'',14]].map(([x,a,d])=>`<text class="stop m" x="${x}" y="143">✕</text><text class="s bad ${a}" x="${x+d}" y="142">응답 사라짐</text>`).join(''))
+  if(c.block) svgEl('<text class="stop" x="876" y="302">✕ 거절</text>')
+  for(const [id,v] of Object.entries(c.set||{})){
+    const g=$(id), r=c.red?.includes(id)
+    if(id.includes('-note')){ g.textContent=v; g.style.fontWeight=700; continue }
+    g.querySelector('.s').textContent=v; g.classList.remove('on','bad'); g.classList.add(r?'bad':'on')
+  }
+  if(frame) for(const [s,ks] of Object.entries(c.show[1])){
+    ks.forEach(k=>V.cols[s][k]=frame.cols[s][k])
+    if(s=='chain'&&ks.includes('wallet')) V.blocks=frame.blocks
+  }
+  V.judge=!!c.judge; draw()
+  await sleep(c.hold||850)
+}
+async function play(id){
+  Object.assign(V,{id,playing:true,done:false,judge:false,cap:'빈 장부를 준비하고 있습니다',n:0,cols:zero(),blocks:[]})
+  drawFlow(id=='tamper'); draw()
+  try{
+    const r=await fetch('/api/demo/'+id,{method:'POST'}); if(!r.ok) throw Error((await r.json()).detail)
+    let got=[]
+    const frames=async i=>{
+      for(let n=0;n<150;n++){
+        if(got[i]) return got[i]
+        const r=await fetch('/api/demo'); if(!r.ok) throw Error('서버 응답 '+r.status)
+        const d=await r.json()
+        if(d.id!=id) throw Error('다른 화면에서 테스트를 새로 시작했습니다')
+        if(d.error) throw Error(d.error)
+        got=d.frames; if(!got[i]) await sleep(200)
+      }
+      throw Error('결제가 제시간에 끝나지 않았습니다')
+    }
+    for(const c of PLAY[id]) await scene(c,frames)
+    V.done=V.judge=true; V.playing=false; draw()
+  }catch(e){
+    V.playing=false; V.judge=false; draw()
+    const n=$('now'); n.className='now err'; n._h=null
+    n.textContent='테스트가 멈췄습니다: '+(e instanceof TypeError?'서버에 연결할 수 없습니다. ./run.sh 로 다시 켜 주세요.':e.message)
+  }
+}
+
+// 체인에 쌓인 블록. 거절된 거래도 블록에는 남는다
+function drawBlocks(){
+  const bs=V.blocks.flatMap(b=>b.txs.filter(x=>FN[x.fn]).map(x=>({t:`#${b.n} ${x.ok?FN[x.fn]:'거절'}`,bad:!x.ok}))).slice(-3)
+  if(!bs.length) return
+  let x=1118, h=''
+  bs.reverse().forEach((b,i)=>{ const w=b.t.length*7.4+16; x-=w
+    h+=`<g class="blk ${b.bad?'x':''}"><rect x="${x}" y="159" width="${w}" height="23" rx="6"/><text x="${x+w/2}" y="175">${b.t}</text></g>`
+    if(i<bs.length-1){ h+=`<path class="link" d="M${x} 170.5h-10"/>`; x-=10 } })
+  put($('chain-tech'),h)
+}
+// 바뀐 금액은 숫자가 움직이며 바뀐다
+const seen={}
+function count(){
+  document.querySelectorAll('.row b').forEach(b=>{
+    const k=b.dataset.k, to=+b.dataset.v, from=seen[k]??0; seen[k]=to
+    if(from==to||calm.matches||!V.n) return
+    let t0; const f=t=>{ t0??=t; const q=Math.min(1,(t-t0)/450); b.textContent=won(Math.round(from+(to-from)*(1-(1-q)**3))); if(q<1&&b.isConnected) requestAnimationFrame(f) }
+    requestAnimationFrame(f)
+  })
+}
+function draw(){
+  const t=T[V.id]
+  put($('tests'),Object.entries(T).map(([k,v],i)=>`<button data-k="${k}" class="${!t&&!i?'first':''}" aria-pressed="${k==V.id}" ${V.playing?'disabled':''}><b>${i?i+". ":""}${v.name}</b><span>${v.desc}</span></button>`).join(''))
+  $('now').className='now'
+  put($('now'),!t?'정상 결제부터 눌러 보세요':V.done?`<i>결론</i><span>${t.sum}</span>`:(V.n?`<i>${V.n}</i>`:'')+`<span>${V.cap}</span>`)
+  put($('cols'),IDS.map(s=>{
+    const [name,sub]=STORES[s], c=V.cols[s], xl=V.judge&&c.ledger!=c.paid, xw=V.judge&&c.wallet!=c.paid, x=xl||xw
+    const row=(n,h,v,b)=>`<div class="row ${b?'x':''}"><span>${n}<small>${h}</small></span><b class="${v?'':'zero'}" data-k="${s+n}" data-v="${v}">${won(v)}</b></div>`
+    let v=!t?'대기 중':V.playing?'결제 처리 중':'멈춤'
+    if(V.done) v=`<b>${x?'금액이 안 맞음':'정상'}</b>${t.end[s]}`
+    else if(V.judge) v=x?`<b>금액이 안 맞음</b>${t.mid||'지갑과 원장이 서로 다릅니다.'}`:'지금은 금액이 맞음'
+    return `<section class="col ${V.done||x?(x?'bad':'ok'):''}"><h2>${name}</h2><div class="sub">${sub}</div>`+
+      row('PSP','결제 대행사가 받은 돈',c.paid,false)+row('원장','거래 기록의 합계',c.ledger,xl)+row('지갑','판매자 잔액',c.wallet,xw)+
+      `<div class="verdict">${v}</div></section>`}).join(''))
+  count(); drawBlocks()
+}
+$('tests').onclick=e=>{ const b=e.target.closest('button'); if(b&&!b.disabled&&!V.playing) play(b.dataset.k) }
+V.cols=zero(); drawFlow(false); draw()
+</script>
+</body>
+</html>

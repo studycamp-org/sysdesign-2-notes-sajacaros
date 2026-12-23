@@ -1,0 +1,59 @@
+# ch11 결제 시스템 데모 — 화면 http://localhost:8011
+#   결제 서비스(공개) → 가짜 PSP(내부)
+#                     → 원장·지갑: PostgreSQL 두 가지 방식 또는 로컬 이더리움 체인(Anvil)
+name: mini-payment
+
+# Docker 기본 대역이 다 찬 PC 에서도 뜨도록 작은 대역을 직접 정한다. 겹치면 이 값만 바꾼다
+networks:
+  default:
+    ipam: { config: [{ subnet: 10.211.11.0/28 }] }
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: pay }
+    ports: ["127.0.0.1:15441:5432"]
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - { type: tmpfs, target: /var/lib/postgresql/data }   # 끄면 사라진다
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d pay"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  # ── 로컬 이더리움 체인. 메모리에만 있고 외부 네트워크와 연결되지 않는다 ──
+  anvil:
+    image: ghcr.io/foundry-rs/foundry:v1.5.1
+    restart: unless-stopped
+    entrypoint: ["anvil", "--host", "0.0.0.0", "--chain-id", "31337", "--silent"]
+    ports: ["127.0.0.1:18545:8545"]
+    healthcheck:
+      test: ["CMD", "cast", "block-number", "--rpc-url", "http://127.0.0.1:8545"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  # ── 가짜 PSP. 카드 승인 기록과 정산 파일을 가진 외부 회사 역할 ──
+  psp:
+    image: mini-payment-app
+    pull_policy: never            # pay 가 만든 이미지를 같이 쓴다
+    restart: unless-stopped
+    environment: { MODULE: psp }
+
+  # ── 결제 서비스 (공개). 화면, 결제 API, 재시도 작업, 대조 ──
+  pay:
+    build: .
+    image: mini-payment-app
+    restart: unless-stopped
+    environment:
+      MODULE: pay
+      DB_DSN: postgresql://postgres:postgres@postgres/pay
+      RPC_URL: http://anvil:8545
+      PSP_URL: http://psp:8000
+    ports: ["127.0.0.1:8011:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      anvil: { condition: service_healthy }
+      psp: { condition: service_started }
